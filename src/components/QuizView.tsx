@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { AlertCircle, ArrowLeft, ArrowRight, Check, Keyboard } from 'lucide-react';
 import { LearningStyle, QuizQuestion } from '../data/questions';
-import { AnswerMap, getProgressPercent } from '../utils/quizLogic';
+import { AnswerMap, getFurthestReachableIndex, getProgressPercent } from '../utils/quizLogic';
 
 interface QuizViewProps {
   questions: QuizQuestion[];
@@ -12,6 +12,7 @@ interface QuizViewProps {
   onSelectAnswer: (questionId: number, style: LearningStyle) => void;
   onBack: () => void;
   onNext: () => void;
+  onJumpTo: (index: number) => void;
 }
 
 export function QuizView({
@@ -23,6 +24,7 @@ export function QuizView({
   onSelectAnswer,
   onBack,
   onNext,
+  onJumpTo,
 }: QuizViewProps) {
   const question = questions[currentIndex];
   const totalQuestions = questions.length;
@@ -30,6 +32,7 @@ export function QuizView({
   const progressPercent = getProgressPercent(currentIndex, totalQuestions);
   const selectedStyle = answers[question.id];
   const isLastQuestion = currentIndex === totalQuestions - 1;
+  const furthestReachable = Math.max(getFurthestReachableIndex(answers, questions), currentIndex);
 
   useEffect(() => {
     const selectOptionByShortcut = (digitKey: string) => {
@@ -100,6 +103,36 @@ export function QuizView({
                   style={{ width: `${progressPercent}%` }}
                 />
               </div>
+
+              <nav aria-label="Lompat ke pertanyaan" className="lg:hidden mt-3">
+                <ol className="flex items-center gap-1.5">
+                  {questions.map((item, idx) => {
+                    const isCurrent = idx === currentIndex;
+                    const isAnswered = Boolean(answers[item.id]);
+                    const canJump = idx <= furthestReachable && !isCurrent;
+                    return (
+                      <li key={item.id} className="flex-1">
+                        <button
+                          type="button"
+                          disabled={!canJump}
+                          onClick={() => onJumpTo(idx)}
+                          aria-current={isCurrent ? 'step' : undefined}
+                          aria-label={`Pertanyaan ${idx + 1}: ${item.context}${isAnswered ? ', sudah dijawab' : ''}`}
+                          className={`w-full h-8 rounded-lg text-xs font-mono tabular-nums border transition-colors ${
+                            isCurrent
+                              ? 'border-teal-700 bg-teal-700 text-white font-semibold'
+                              : isAnswered
+                                ? 'border-teal-200 bg-teal-50 text-teal-900 hover:bg-teal-100'
+                                : 'border-slate-200 bg-white text-slate-400'
+                          } disabled:cursor-default`}
+                        >
+                          {idx + 1}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </nav>
             </div>
 
             <div className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-8">
@@ -217,32 +250,39 @@ export function QuizView({
                 {questions.map((item, idx) => {
                   const isCurrent = idx === currentIndex;
                   const isAnswered = Boolean(answers[item.id]);
+                  const canJump = idx <= furthestReachable && !isCurrent;
                   return (
-                    <li
-                      key={item.id}
-                      aria-current={isCurrent ? 'step' : undefined}
-                      className={`flex items-center justify-between gap-3 px-3 py-2 rounded-lg text-sm ${
-                        isCurrent
-                          ? 'bg-teal-50 text-teal-900 font-semibold'
-                          : isAnswered
-                            ? 'text-slate-700'
-                            : 'text-slate-400'
-                      }`}
-                    >
-                      <span className="flex items-center gap-2.5 min-w-0">
-                        <span className="font-mono text-xs tabular-nums shrink-0">
-                          {String(idx + 1).padStart(2, '0')}
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        disabled={!canJump}
+                        onClick={() => onJumpTo(idx)}
+                        aria-current={isCurrent ? 'step' : undefined}
+                        className={`w-full text-left flex items-center justify-between gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${
+                          isCurrent
+                            ? 'bg-teal-50 text-teal-900 font-semibold'
+                            : isAnswered
+                              ? 'text-slate-700 hover:bg-slate-50'
+                              : canJump
+                                ? 'text-slate-600 hover:bg-slate-50'
+                                : 'text-slate-400 cursor-default'
+                        }`}
+                      >
+                        <span className="flex items-center gap-2.5 min-w-0">
+                          <span className="font-mono text-xs tabular-nums shrink-0">
+                            {String(idx + 1).padStart(2, '0')}
+                          </span>
+                          <span className="truncate">{item.context}</span>
                         </span>
-                        <span className="truncate">{item.context}</span>
-                      </span>
-                      {isAnswered && (
-                        <Check
-                          className={`w-4 h-4 shrink-0 ${
-                            isCurrent ? 'text-teal-700' : 'text-slate-500'
-                          }`}
-                          aria-label="Sudah dijawab"
-                        />
-                      )}
+                        {isAnswered && (
+                          <Check
+                            className={`w-4 h-4 shrink-0 ${
+                              isCurrent ? 'text-teal-700' : 'text-slate-500'
+                            }`}
+                            aria-label="Sudah dijawab"
+                          />
+                        )}
+                      </button>
                     </li>
                   );
                 })}
@@ -264,7 +304,7 @@ export function QuizView({
             </div>
 
             <div className="border-t border-slate-100 pt-4 text-xs text-slate-500 leading-relaxed">
-              Jawaban hanya dihitung sementara di layar ini dan tidak disimpan ke mana pun.
+              Klik nomor soal yang sudah dijawab untuk meninjau atau mengubah jawabanmu. Jawaban hanya dihitung sementara di layar ini dan tidak disimpan ke mana pun.
             </div>
           </aside>
         </div>

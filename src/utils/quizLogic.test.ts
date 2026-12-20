@@ -3,7 +3,11 @@ import assert from 'node:assert/strict';
 import { QUIZ_QUESTIONS, LearningStyle } from '../data/questions';
 import {
   AnswerMap,
+  buildResultShareText,
+  buildStudyPlan,
   calculateQuizResult,
+  countAnswered,
+  getFurthestReachableIndex,
   getProgressPercent,
   validateDummyProfile,
   validateStepAnswer,
@@ -121,4 +125,48 @@ test('getProgressPercent calculates bounded step progress accurately', () => {
   assert.equal(getProgressPercent(0, 8), 13);
   assert.equal(getProgressPercent(3, 8), 50);
   assert.equal(getProgressPercent(7, 8), 100);
+});
+
+test('getFurthestReachableIndex stops at the first unanswered question', () => {
+  assert.equal(getFurthestReachableIndex({}, QUIZ_QUESTIONS), 0);
+  assert.equal(getFurthestReachableIndex({ 1: 'visual', 2: 'auditori' }, QUIZ_QUESTIONS), 2);
+  // A gap means later answers are not reachable via jump navigation.
+  assert.equal(getFurthestReachableIndex({ 1: 'visual', 3: 'auditori' }, QUIZ_QUESTIONS), 1);
+  const all: AnswerMap = Object.fromEntries(QUIZ_QUESTIONS.map((q) => [q.id, 'visual']));
+  assert.equal(getFurthestReachableIndex(all, QUIZ_QUESTIONS), QUIZ_QUESTIONS.length - 1);
+  assert.equal(countAnswered(all, QUIZ_QUESTIONS), 8);
+});
+
+test('buildStudyPlan returns 5 days using only the top style when there is a single winner', () => {
+  const plan = buildStudyPlan(['kinestetik']);
+  assert.equal(plan.length, 5);
+  assert.ok(plan.every((d) => d.style === 'kinestetik'));
+  assert.equal(new Set(plan.map((d) => d.focus)).size, 5);
+  assert.deepEqual(
+    plan.map((d) => d.day),
+    ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat']
+  );
+});
+
+test('buildStudyPlan alternates tied styles without repeating activities', () => {
+  const plan = buildStudyPlan(['visual', 'auditori']);
+  assert.deepEqual(
+    plan.map((d) => d.style),
+    ['visual', 'auditori', 'visual', 'auditori', 'visual']
+  );
+  assert.equal(new Set(plan.map((d) => d.focus)).size, 5);
+
+  const threeWay = buildStudyPlan(['visual', 'auditori', 'kinestetik']);
+  assert.deepEqual(new Set(threeWay.map((d) => d.style)), new Set(['visual', 'auditori', 'kinestetik']));
+});
+
+test('buildResultShareText summarises scores and tips without the dummy email', () => {
+  const answers: AnswerMap = { 1: 'visual', 2: 'visual', 3: 'visual', 4: 'auditori', 5: 'kinestetik', 6: 'visual', 7: 'visual', 8: 'auditori' };
+  const result = calculateQuizResult(answers, QUIZ_QUESTIONS);
+  const text = buildResultShareText('Nadia', result);
+  assert.ok(text.includes('Hasil BelajarPas untuk Nadia'));
+  assert.ok(text.includes('Visual: 5 dari 8'));
+  assert.ok(text.includes('1. '));
+  assert.ok(text.includes('2. '));
+  assert.ok(!text.includes('@'));
 });

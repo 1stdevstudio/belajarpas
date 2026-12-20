@@ -97,6 +97,12 @@ export default function App() {
     }
   };
 
+  const handleJumpToQuestion = (index: number) => {
+    hasInteractedRef.current = true;
+    setValidationError(null);
+    setCurrentIndex(Math.min(Math.max(index, 0), QUIZ_QUESTIONS.length - 1));
+  };
+
   const handleBackFromProfile = () => {
     hasInteractedRef.current = true;
     setCurrentIndex(QUIZ_QUESTIONS.length - 1);
@@ -110,7 +116,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F9FB] text-slate-900">
+    <div className="min-h-screen flex flex-col bg-[#F7F9FB] print:bg-white text-slate-900">
       <a
         href="#konten-utama"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-teal-700 focus:text-white focus:text-sm focus:font-semibold"
@@ -142,6 +148,7 @@ export default function App() {
             onSelectAnswer={handleSelectAnswer}
             onBack={handleBackFromQuiz}
             onNext={handleNextFromQuiz}
+            onJumpTo={handleJumpToQuestion}
           />
         )}
 
@@ -159,6 +166,8 @@ export default function App() {
           <ResultView
             profile={dummyProfile}
             result={resultSummary}
+            answers={answers}
+            questions={QUIZ_QUESTIONS}
             headingRef={mainHeadingRef}
             onRestart={handleRestart}
             onGoHome={handleGoHome}
@@ -166,7 +175,7 @@ export default function App() {
         )}
       </main>
 
-      <footer className="border-t border-slate-200 bg-white py-5 mt-8">
+      <footer className="print:hidden border-t border-slate-200 bg-white py-5 mt-8">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-slate-500">
           <p>BelajarPas · Alat eksplorasi gaya belajar untuk siswa SMA &amp; mahasiswa.</p>
           <p>Berjalan sepenuhnya di browser · Tidak mengirim atau menyimpan data.</p>
