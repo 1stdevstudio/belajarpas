@@ -1,19 +1,14 @@
 import { useMemo, useState } from 'react';
 import {
-  BookOpen,
-  CalendarCheck,
   Check,
+  ChevronDown,
   ClipboardCopy,
-  Clock,
   Eye,
   Hand,
   Headphones,
   Home,
-  Lightbulb,
-  ListChecks,
   Printer,
   RotateCcw,
-  Scale,
 } from 'lucide-react';
 import { LearningStyle, QuizQuestion, STYLE_PROFILES } from '../data/questions';
 import {
@@ -48,26 +43,51 @@ const STYLE_VISUALS: Record<
 > = {
   visual: {
     icon: Eye,
-    barClass: 'bg-blue-700',
-    iconClass: 'text-blue-700',
-    chipClass: 'bg-blue-50 text-blue-800 border-blue-200',
-    stroke: '#1d4ed8',
+    barClass: 'bg-style-visual',
+    iconClass: 'text-style-visual',
+    chipClass: 'bg-style-visual-wash text-style-visual',
+    stroke: '#2f3e8f',
   },
   auditori: {
     icon: Headphones,
-    barClass: 'bg-teal-700',
-    iconClass: 'text-teal-700',
-    chipClass: 'bg-teal-50 text-teal-800 border-teal-200',
-    stroke: '#0f766e',
+    barClass: 'bg-style-auditori',
+    iconClass: 'text-style-auditori',
+    chipClass: 'bg-style-auditori-wash text-style-auditori',
+    stroke: '#1e5e4e',
   },
   kinestetik: {
     icon: Hand,
-    barClass: 'bg-amber-600',
-    iconClass: 'text-amber-700',
-    chipClass: 'bg-amber-50 text-amber-900 border-amber-200',
-    stroke: '#d97706',
+    barClass: 'bg-style-kinestetik',
+    iconClass: 'text-style-kinestetik',
+    chipClass: 'bg-style-kinestetik-wash text-style-kinestetik',
+    stroke: '#9a4f16',
   },
 };
+
+function SectionHead({
+  number,
+  id,
+  title,
+  children,
+}: {
+  number: string;
+  id?: string;
+  title: string;
+  children?: React.ReactNode;
+}) {
+  return (
+    <div className="mb-7">
+      <p className="kicker mb-2.5 tabular-nums">{number}</p>
+      <h2
+        id={id}
+        className="font-display text-2xl sm:text-[1.75rem] leading-tight font-medium tracking-[-0.01em] text-ink"
+      >
+        {title}
+      </h2>
+      {children}
+    </div>
+  );
+}
 
 function StyleDonut({ result }: { result: QuizResultSummary }) {
   const radius = 52;
@@ -82,10 +102,10 @@ function StyleDonut({ result }: { result: QuizResultSummary }) {
       : '—';
 
   return (
-    <figure className="flex flex-col items-center gap-3">
-      <div className="relative w-40 h-40 sm:w-44 sm:h-44">
+    <figure className="flex flex-col items-center gap-4">
+      <div className="relative w-44 h-44 sm:w-52 sm:h-52">
         <svg viewBox="0 0 128 128" className="w-full h-full -rotate-90" aria-hidden="true">
-          <circle cx="64" cy="64" r={radius} fill="none" stroke="#e2e8f0" strokeWidth="14" />
+          <circle cx="64" cy="64" r={radius} fill="none" stroke="#e2ddd0" strokeWidth="10" />
           {result.totalAnswered > 0 &&
             result.breakdown.map((item) => {
               if (item.count === 0) return null;
@@ -99,7 +119,7 @@ function StyleDonut({ result }: { result: QuizResultSummary }) {
                   r={radius}
                   fill="none"
                   stroke={STYLE_VISUALS[item.style].stroke}
-                  strokeWidth="14"
+                  strokeWidth="10"
                   strokeDasharray={`${dash} ${circumference - dash}`}
                   strokeDashoffset={-offset}
                   className="donut-segment"
@@ -110,11 +130,11 @@ function StyleDonut({ result }: { result: QuizResultSummary }) {
             })}
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-          <span className="text-[11px] uppercase tracking-wider text-slate-500">
+          <span className="kicker text-[0.625rem]">
             {result.isTie ? 'Hasil' : 'Terbanyak'}
           </span>
-          <span className="text-lg font-bold text-slate-900 leading-tight">{centerLabel}</span>
-          <span className="text-xs text-slate-500 tabular-nums">
+          <span className="font-display text-2xl font-medium text-ink leading-tight my-0.5">{centerLabel}</span>
+          <span className="font-mono text-[0.6875rem] text-muted tabular-nums">
             {result.maxCount}/{result.totalAnswered} pilihan
           </span>
         </div>
@@ -123,11 +143,11 @@ function StyleDonut({ result }: { result: QuizResultSummary }) {
         Sebaran jawaban:{' '}
         {result.breakdown.map((b) => `${b.name} ${b.count} dari ${result.totalAnswered}`).join(', ')}.
       </figcaption>
-      <ul className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-slate-600" aria-hidden="true">
+      <ul className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-ink-soft" aria-hidden="true">
         {result.breakdown.map((item) => (
           <li key={item.style} className="flex items-center gap-1.5">
             <span
-              className="w-2.5 h-2.5 rounded-full"
+              className="w-2 h-2 rounded-full"
               style={{ backgroundColor: STYLE_VISUALS[item.style].stroke }}
             />
             <span>
@@ -175,76 +195,72 @@ export function ResultView({
     window.setTimeout(() => setCopyStatus('idle'), 2500);
   };
 
+  const btnRow = 'btn btn-quiet';
+
   return (
-    <section className="animate-step-enter py-6 sm:py-10">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 space-y-6">
-        <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 grid grid-cols-1 md:grid-cols-[1fr_auto] gap-8 items-center">
-          <div>
-            <p className="text-sm text-slate-600 flex flex-wrap items-center gap-x-2 gap-y-1 mb-3">
-              <span>Halo, {profile.name}</span>
-              <span aria-hidden="true">·</span>
-              <span className="break-all">{profile.email}</span>
-              <span aria-hidden="true">·</span>
-              <span>Data contoh tidak disimpan</span>
-            </p>
+    <section className="animate-step-enter">
+      <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-8 sm:pt-12 pb-12 sm:pb-16 grid grid-cols-1 md:grid-cols-[1fr_auto] gap-10 md:gap-16 items-center">
+        <div>
+          <p className="kicker flex flex-wrap items-center gap-x-3 gap-y-1 mb-6 normal-case tracking-[0.04em]">
+            <span className="text-ink">Halo, {profile.name}</span>
+            <span aria-hidden="true" className="text-rule-strong">/</span>
+            <span className="break-all">{profile.email}</span>
+            <span aria-hidden="true" className="text-rule-strong">/</span>
+            <span>Data contoh tidak disimpan</span>
+          </p>
 
-            <h1
-              ref={headingRef}
-              tabIndex={-1}
-              className="scroll-mt-20 text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-slate-900 leading-tight mb-3 focus:outline-none"
+          <h1
+            ref={headingRef}
+            tabIndex={-1}
+            className="scroll-mt-24 font-display text-[2.125rem] leading-[1.08] sm:text-5xl lg:text-[3.5rem] lg:leading-[1.04] font-medium tracking-[-0.025em] text-ink mb-6 focus:outline-none"
+          >
+            {result.headline}
+          </h1>
+
+          <p className="text-[1.0625rem] text-ink-soft leading-[1.65] max-w-[38rem]">{result.summary}</p>
+
+          {result.isTie && result.tieExplanation && (
+            <div
+              role="region"
+              aria-label="Penjelasan hasil seri"
+              className="mt-7 pl-5 border-l-2 border-pine max-w-[38rem]"
             >
-              {result.headline}
-            </h1>
-
-            <p className="text-base text-slate-600 leading-relaxed max-w-3xl">{result.summary}</p>
-
-            {result.isTie && result.tieExplanation && (
-              <div
-                role="region"
-                aria-label="Penjelasan hasil seri"
-                className="mt-5 p-4 sm:p-5 rounded-xl bg-teal-50/70 border border-teal-200 flex items-start gap-3.5"
-              >
-                <Scale className="w-5 h-5 text-teal-800 mt-0.5 shrink-0" aria-hidden="true" />
-                <div className="space-y-1">
-                  <h2 className="text-sm font-semibold text-teal-950">Penjelasan Hasil Seri</h2>
-                  <p className="text-sm text-teal-900 leading-relaxed">{result.tieExplanation}</p>
-                </div>
-              </div>
-            )}
-          </div>
-
-          <StyleDonut result={result} />
+              <h2 className="kicker text-pine mb-1.5">Penjelasan Hasil Seri</h2>
+              <p className="text-sm text-ink-soft leading-relaxed">{result.tieExplanation}</p>
+            </div>
+          )}
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          <div className="lg:col-span-6 bg-white border border-slate-200 rounded-2xl p-6 sm:p-7">
-            <div className="flex items-baseline justify-between gap-4 mb-5">
-              <h2 className="text-lg font-bold text-slate-900">Jumlah Pilihan per Kategori</h2>
-              <span className="text-xs text-slate-500 tabular-nums">
-                Total {result.totalAnswered} soal
-              </span>
-            </div>
+        <StyleDonut result={result} />
+      </div>
 
-            <div className="space-y-5">
+      <div className="border-t border-rule">
+        <div className="max-w-6xl mx-auto px-5 sm:px-8 py-12 sm:py-16 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-0">
+          <div className="lg:pr-14">
+            <SectionHead number="01 · Sebaran" title="Jumlah Pilihan per Kategori">
+              <p className="mt-2 font-mono text-xs text-muted tabular-nums">
+                Total {result.totalAnswered} soal
+              </p>
+            </SectionHead>
+
+            <div className="space-y-6">
               {result.breakdown.map((item) => {
                 const visual = STYLE_VISUALS[item.style];
                 const Icon = visual.icon;
 
                 return (
-                  <div key={item.style} className="space-y-2">
-                    <div className="flex items-center justify-between gap-3">
+                  <div key={item.style}>
+                    <div className="flex items-baseline justify-between gap-3 mb-2.5">
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <Icon className={`w-4 h-4 shrink-0 ${visual.iconClass}`} aria-hidden="true" />
-                        <span className="font-semibold text-slate-900 text-sm sm:text-base">
-                          {item.name}
-                        </span>
+                        <Icon className={`w-4 h-4 shrink-0 self-center ${visual.iconClass}`} aria-hidden="true" />
+                        <span className="font-semibold text-ink">{item.name}</span>
                         {item.isTop && (
-                          <span className="text-xs font-medium text-teal-800">
-                            · {result.isTie ? 'Seri tertinggi' : 'Terbanyak'}
+                          <span className="kicker text-pine text-[0.625rem]">
+                            {result.isTie ? 'Seri tertinggi' : 'Terbanyak'}
                           </span>
                         )}
                       </div>
-                      <span className="text-sm font-semibold text-slate-800 tabular-nums whitespace-nowrap">
+                      <span className="font-mono text-sm text-ink tabular-nums whitespace-nowrap">
                         {item.count} dari {result.totalAnswered}
                       </span>
                     </div>
@@ -256,10 +272,10 @@ export function ResultView({
                       aria-valuemax={result.totalAnswered}
                       aria-valuenow={item.count}
                       aria-valuetext={`${item.count} dari ${result.totalAnswered} pilihan`}
-                      className="h-2.5 w-full bg-slate-100 rounded-full overflow-hidden"
+                      className="h-1.5 w-full bg-rule overflow-hidden"
                     >
                       <div
-                        className={`h-full rounded-full transition-all duration-300 ${visual.barClass}`}
+                        className={`h-full transition-[width] duration-500 ${visual.barClass}`}
                         style={{ width: `${item.percentage}%` }}
                       />
                     </div>
@@ -269,90 +285,77 @@ export function ResultView({
             </div>
           </div>
 
-          <div className="lg:col-span-6 bg-white border border-slate-200 rounded-2xl p-6 sm:p-7 flex flex-col justify-between">
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <Lightbulb className="w-4 h-4 text-teal-700 shrink-0" aria-hidden="true" />
-                <h2 className="text-lg font-bold text-slate-900">2 Tips Singkat untuk Dicoba</h2>
-              </div>
-              <p className="text-sm text-slate-500 mb-5">
+          <div className="lg:pl-14 lg:border-l lg:border-rule pt-12 lg:pt-0 border-t border-rule lg:border-t-0">
+            <SectionHead number="02 · Coba Minggu Ini" title="2 Tips Singkat untuk Dicoba">
+              <p className="mt-2 text-sm text-muted leading-relaxed">
                 Langkah praktis yang bisa langsung kamu uji saat belajar untuk ulangan atau kuliah.
               </p>
+            </SectionHead>
 
-              <ol className="divide-y divide-slate-100">
-                {result.tips.map((tip, idx) => (
-                  <li key={idx} className="py-4 first:pt-0 last:pb-0 flex items-start gap-3.5">
-                    <span className="font-mono text-sm font-semibold text-teal-800 tabular-nums mt-0.5 shrink-0">
-                      0{idx + 1}.
-                    </span>
-                    <p className="text-sm sm:text-base text-slate-700 leading-relaxed">{tip}</p>
-                  </li>
-                ))}
-              </ol>
-            </div>
+            <ol className="space-y-6">
+              {result.tips.map((tip, idx) => (
+                <li key={idx} className="grid grid-cols-[2.5rem_1fr] gap-2 items-baseline">
+                  <span className="font-display italic text-2xl text-pine leading-none tabular-nums">
+                    {idx + 1}.
+                  </span>
+                  <p className="text-base text-ink-soft leading-[1.65]">{tip}</p>
+                </li>
+              ))}
+            </ol>
           </div>
         </div>
+      </div>
 
-
-        <section
-          aria-labelledby="rencana-belajar"
-          className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-7 print:break-inside-avoid"
-        >
-          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-5">
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <CalendarCheck className="w-4 h-4 text-teal-700 shrink-0" aria-hidden="true" />
-                <h2 id="rencana-belajar" className="text-lg font-bold text-slate-900">
-                  Rencana Belajar 5 Hari
-                </h2>
-              </div>
-              <p className="text-sm text-slate-500">
+      <section
+        aria-labelledby="rencana-belajar"
+        className="bg-sheet border-y border-rule print:break-inside-avoid"
+      >
+        <div className="max-w-6xl mx-auto px-5 sm:px-8 py-12 sm:py-16">
+          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-5 mb-8">
+            <SectionHead number="03 · Rencana" id="rencana-belajar" title="Rencana Belajar 5 Hari">
+              <p className="mt-2 text-sm text-muted leading-relaxed max-w-[34rem]">
                 Disusun dari hasilmu. Centang sesi yang sudah dicoba—hanya tersimpan selama halaman
                 ini terbuka.
               </p>
-            </div>
-            <div className="flex items-center gap-4 text-sm shrink-0">
-              <span className="inline-flex items-center gap-1.5 text-slate-600 tabular-nums">
-                <Clock className="w-4 h-4" aria-hidden="true" />
-                {totalMinutes} menit/minggu
-              </span>
-              <span
-                className="font-semibold text-teal-800 tabular-nums"
-                aria-live="polite"
-              >
-                {doneDays.size}/{studyPlan.length} selesai
-              </span>
-            </div>
+            </SectionHead>
+            <dl className="flex items-end gap-8 md:mb-7 shrink-0">
+              <div>
+                <dt className="kicker text-[0.625rem] mb-1">Durasi</dt>
+                <dd className="font-mono text-sm text-ink tabular-nums">{totalMinutes} menit/minggu</dd>
+              </div>
+              <div>
+                <dt className="kicker text-[0.625rem] mb-1">Progres</dt>
+                <dd className="font-mono text-sm text-pine font-semibold tabular-nums" aria-live="polite">
+                  {doneDays.size}/{studyPlan.length} selesai
+                </dd>
+              </div>
+            </dl>
           </div>
 
-          <div
-            className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden mb-5"
-            aria-hidden="true"
-          >
+          <div className="h-[3px] w-full bg-rule overflow-hidden mb-0" aria-hidden="true">
             <div
-              className="h-full bg-teal-700 rounded-full transition-all duration-300"
+              className="h-full bg-pine transition-[width] duration-300"
               style={{ width: `${(doneDays.size / studyPlan.length) * 100}%` }}
             />
           </div>
 
-          <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5">
             {studyPlan.map((item, idx) => {
               const visual = STYLE_VISUALS[item.style];
               const Icon = visual.icon;
               const isDone = doneDays.has(idx);
               return (
-                <li key={item.day}>
+                <li
+                  key={item.day}
+                  className="border-b border-rule lg:border-b-0 lg:border-r lg:last:border-r-0 sm:odd:border-r lg:odd:border-r sm:[&:nth-child(5)]:border-r-0"
+                >
                   <label
-                    className={`h-full flex flex-col gap-2.5 p-4 rounded-xl border cursor-pointer transition-colors focus-within:ring-2 focus-within:ring-teal-700 focus-within:ring-offset-2 ${
-                      isDone
-                        ? 'border-teal-300 bg-teal-50/60'
-                        : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/70'
+                    className={`h-full flex flex-col gap-3 px-1 sm:px-5 py-6 cursor-pointer transition-colors focus-within:outline focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-pine ${
+                      isDone ? 'bg-pine-wash/60' : 'hover:bg-paper/70'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                        {item.day}
-                      </span>
+                      <span className="kicker text-ink">{item.day}</span>
                       <input
                         type="checkbox"
                         checked={isDone}
@@ -362,67 +365,75 @@ export function ResultView({
                       />
                       <span
                         aria-hidden="true"
-                        className={`w-5 h-5 rounded-md border flex items-center justify-center transition-colors print:hidden ${
+                        className={`w-5 h-5 rounded flex items-center justify-center transition-colors print:hidden ${
                           isDone
-                            ? 'border-teal-700 bg-teal-700 text-white'
-                            : 'border-slate-300 bg-white'
+                            ? 'bg-pine text-sheet'
+                            : 'shadow-[inset_0_0_0_1.5px_var(--color-faint)]'
                         }`}
                       >
-                        {isDone && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                        {isDone && <Check className="w-3 h-3 stroke-[3.5]" />}
                       </span>
                     </div>
                     <span
-                      className={`self-start inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[11px] font-medium ${visual.chipClass}`}
+                      className={`self-start inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[0.6875rem] font-medium ${visual.chipClass}`}
                     >
                       <Icon className="w-3 h-3" aria-hidden="true" />
                       {STYLE_PROFILES[item.style].name}
                     </span>
                     <span
-                      className={`font-semibold text-sm text-slate-900 ${isDone ? 'line-through decoration-teal-700/60' : ''}`}
+                      className={`font-display text-lg leading-snug text-ink ${isDone ? 'line-through decoration-pine/50' : ''}`}
                     >
                       {item.focus}
                     </span>
-                    <span className="text-sm text-slate-600 leading-relaxed flex-1">
+                    <span className="text-sm text-ink-soft leading-relaxed flex-1">
                       {item.activity}
                     </span>
-                    <span className="text-xs text-slate-500 tabular-nums">± {item.minutes} menit</span>
+                    <span className="font-mono text-xs text-muted tabular-nums">± {item.minutes} menit</span>
                   </label>
                 </li>
               );
             })}
           </ol>
-        </section>
+        </div>
+      </section>
 
-        <details className="group bg-white border border-slate-200 rounded-2xl print:hidden">
-          <summary className="flex items-center justify-between gap-3 p-6 sm:p-7 cursor-pointer list-none rounded-2xl focus-visible:outline-2">
-            <span className="flex items-center gap-2">
-              <ListChecks className="w-4 h-4 text-teal-700 shrink-0" aria-hidden="true" />
-              <span className="text-lg font-bold text-slate-900">Tinjau Jawabanmu</span>
+      <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-4">
+        <details className="group border-b border-rule print:hidden">
+          <summary className="flex items-center justify-between gap-3 py-7 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+            <span>
+              <span className="kicker block mb-2">04 · Jawaban</span>
+              <span className="font-display text-2xl sm:text-[1.75rem] font-medium tracking-[-0.01em] text-ink">
+                Tinjau Jawabanmu
+              </span>
             </span>
-            <span className="text-sm text-teal-800 font-medium">
+            <span className="inline-flex items-center gap-1.5 text-sm text-ink-soft font-medium">
               <span className="group-open:hidden">Tampilkan</span>
               <span className="hidden group-open:inline">Sembunyikan</span>
+              <ChevronDown className="w-4 h-4 transition-transform group-open:rotate-180" aria-hidden="true" />
             </span>
           </summary>
-          <ol className="px-6 sm:px-7 pb-6 sm:pb-7 divide-y divide-slate-100">
+          <ol className="pb-8">
             {questions.map((q, idx) => {
               const chosenStyle = answers[q.id];
               const chosen = q.options.find((o) => o.style === chosenStyle);
               const visual = chosenStyle ? STYLE_VISUALS[chosenStyle] : null;
               return (
-                <li key={q.id} className="py-3.5 flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-4">
-                  <span className="font-mono text-xs text-slate-500 tabular-nums sm:mt-1 shrink-0">
+                <li
+                  key={q.id}
+                  className="py-4 border-t border-rule first:border-t-0 grid grid-cols-[2.25rem_1fr] sm:grid-cols-[2.5rem_1fr_auto] gap-x-3 gap-y-2"
+                >
+                  <span className="font-mono text-xs text-faint tabular-nums pt-1">
                     {String(idx + 1).padStart(2, '0')}
                   </span>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-slate-900">{q.context}</p>
-                    <p className="text-sm text-slate-600 leading-relaxed">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-ink">{q.context}</p>
+                    <p className="text-sm text-ink-soft leading-relaxed">
                       {chosen ? chosen.label : 'Belum dijawab'}
                     </p>
                   </div>
                   {chosenStyle && visual && (
                     <span
-                      className={`self-start shrink-0 px-2 py-0.5 rounded-full border text-xs font-medium ${visual.chipClass}`}
+                      className={`col-start-2 sm:col-start-3 self-start justify-self-start px-2 py-0.5 rounded-full text-xs font-medium ${visual.chipClass}`}
                     >
                       {STYLE_PROFILES[chosenStyle].name}
                     </span>
@@ -433,29 +444,20 @@ export function ResultView({
           </ol>
         </details>
 
-        <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-7 flex flex-col gap-6">
-          <div className="flex items-start gap-3.5 max-w-3xl">
-            <BookOpen className="w-5 h-5 text-slate-600 mt-0.5 shrink-0" aria-hidden="true" />
-            <div className="space-y-1">
-              <h2 className="text-sm font-semibold text-slate-900">
-                Catatan: Bahan Eksplorasi, Bukan Diagnosis
-              </h2>
-              <p className="text-sm text-slate-600 leading-relaxed">
-                Hasil BelajarPas bukan diagnosis psikologis, tes klinis, atau label tetap. Cara
-                belajar setiap orang bisa berubah sesuai mata pelajaran, dosen, dan target ujian—kamu
-                bebas memadukan Visual, Auditori, dan Kinestetik kapan saja.
-              </p>
-            </div>
+        <div className="py-10 sm:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
+          <div className="lg:col-span-6">
+            <h2 className="kicker text-ink mb-2.5">Catatan: Bahan Eksplorasi, Bukan Diagnosis</h2>
+            <p className="text-sm text-ink-soft leading-relaxed">
+              Hasil BelajarPas bukan diagnosis psikologis, tes klinis, atau label tetap. Cara
+              belajar setiap orang bisa berubah sesuai mata pelajaran, dosen, dan target ujian—kamu
+              bebas memadukan Visual, Auditori, dan Kinestetik kapan saja.
+            </p>
           </div>
 
-          <div className="flex flex-wrap items-center sm:justify-end gap-3 pt-5 border-t border-slate-100 print:hidden">
-            <button
-              type="button"
-              onClick={handleCopy}
-              className="inline-flex items-center justify-center gap-2 px-4 py-3 min-h-[48px] rounded-xl border border-slate-200 bg-white text-slate-700 text-sm font-medium hover:bg-slate-50 hover:text-slate-900 active:scale-[0.99] transition-all whitespace-nowrap shrink-0"
-            >
+          <div className="lg:col-span-6 flex flex-wrap items-center lg:justify-end gap-3 print:hidden">
+            <button type="button" onClick={handleCopy} className={btnRow}>
               {copyStatus === 'copied' ? (
-                <Check className="w-4 h-4 shrink-0 text-teal-700" aria-hidden="true" />
+                <Check className="w-4 h-4 shrink-0 text-pine" aria-hidden="true" />
               ) : (
                 <ClipboardCopy className="w-4 h-4 shrink-0" aria-hidden="true" />
               )}
@@ -472,29 +474,17 @@ export function ResultView({
               {copyStatus === 'failed' ? 'Browser tidak mengizinkan penyalinan.' : ''}
             </span>
 
-            <button
-              type="button"
-              onClick={() => window.print()}
-              className="inline-flex items-center justify-center gap-2 px-4 py-3 min-h-[48px] rounded-xl border border-slate-200 bg-white text-slate-700 text-sm font-medium hover:bg-slate-50 hover:text-slate-900 active:scale-[0.99] transition-all whitespace-nowrap shrink-0"
-            >
+            <button type="button" onClick={() => window.print()} className={btnRow}>
               <Printer className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Cetak / PDF</span>
             </button>
 
-            <button
-              type="button"
-              onClick={onGoHome}
-              className="inline-flex items-center justify-center gap-2 px-4 py-3 min-h-[48px] rounded-xl border border-slate-200 bg-white text-slate-700 text-sm font-medium hover:bg-slate-50 hover:text-slate-900 active:scale-[0.99] transition-all whitespace-nowrap shrink-0"
-            >
+            <button type="button" onClick={onGoHome} className={btnRow}>
               <Home className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Ke Beranda</span>
             </button>
 
-            <button
-              type="button"
-              onClick={onRestart}
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[48px] rounded-xl bg-teal-700 text-white text-sm sm:text-base font-semibold hover:bg-teal-800 active:scale-[0.99] transition-all whitespace-nowrap shrink-0"
-            >
+            <button type="button" onClick={onRestart} className="btn btn-primary">
               <RotateCcw className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Ulangi Kuis</span>
             </button>

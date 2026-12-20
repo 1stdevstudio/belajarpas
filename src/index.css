@@ -1,9 +1,36 @@
 @import "tailwindcss";
 
+/*
+ * BelajarPas visual system — "lembar kerja editorial".
+ * System font stacks only: no external font requests (privacy promise: zero network calls).
+ */
 @theme {
-  --font-display: "Plus Jakarta Sans", "Avenir Next", "Segoe UI", "Helvetica Neue", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Plus Jakarta Sans", "Segoe UI", "Helvetica Neue", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", "SFMono-Regular", Menlo, Monaco, Consolas, ui-monospace, monospace;
+  --font-display: "Iowan Old Style", "Charter", "Bitstream Charter", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, ui-serif, serif;
+  --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "SFMono-Regular", "Cascadia Mono", Menlo, Consolas, monospace;
+
+  --color-paper: #f5f2ea;
+  --color-sheet: #fffdf8;
+  --color-ink: #17171c;
+  --color-ink-soft: #3d3c38;
+  --color-muted: #5f5d57;
+  --color-faint: #706d65;
+  --color-rule: #e2ddd0;
+  --color-rule-strong: #cdc6b5;
+
+  --color-pine: #1e4a3d;
+  --color-pine-deep: #14352b;
+  --color-pine-wash: #e6ede8;
+
+  --color-style-visual: #2f3e8f;
+  --color-style-visual-wash: #e8eaf5;
+  --color-style-auditori: #1e5e4e;
+  --color-style-auditori-wash: #e3eee9;
+  --color-style-kinestetik: #9a4f16;
+  --color-style-kinestetik-wash: #f5e9dc;
+
+  --color-danger: #9b2c1f;
+  --color-danger-wash: #f8e7e3;
 }
 
 @layer base {
@@ -11,18 +38,53 @@
     font-family: var(--font-sans);
     scroll-behavior: smooth;
     color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-feature-settings: "kern", "liga";
   }
 
   h1,
   h2,
   h3 {
-    font-family: var(--font-display);
     text-wrap: balance;
   }
 
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--color-pine-wash);
+    color: var(--color-pine-deep);
+  }
+
   :focus-visible {
-    outline: 2px solid #0f766e;
-    outline-offset: 2px;
+    outline: 2px solid var(--color-pine);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+}
+
+@layer components {
+  /* Small uppercase label: section numbers, context, meta. */
+  .kicker {
+    @apply font-mono text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-muted;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 min-h-[48px] px-5 rounded-full text-[0.9375rem] font-medium whitespace-nowrap shrink-0 transition-[background-color,color,box-shadow,transform] duration-150 active:translate-y-px;
+  }
+
+  .btn-primary {
+    @apply bg-ink text-sheet hover:bg-pine-deep;
+  }
+
+  .btn-quiet {
+    @apply text-ink-soft shadow-[inset_0_0_0_1px_var(--color-faint)] hover:shadow-[inset_0_0_0_1px_var(--color-ink)] hover:text-ink;
   }
 }
 
@@ -33,7 +95,7 @@
 @keyframes fadeSlideUp {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -42,7 +104,7 @@
 }
 
 .animate-step-enter {
-  animation: fadeSlideUp 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: fadeSlideUp 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @keyframes donutDraw {
@@ -52,7 +114,7 @@
 }
 
 .donut-segment {
-  animation: donutDraw 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: donutDraw 800ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @media print {

@@ -29,37 +29,31 @@ export function Header({
           : 'Ringkasan Eksplorasi';
 
   return (
-    <header className="print:hidden sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-slate-200">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-6">
+    <header className="print:hidden sticky top-0 z-30 bg-paper/90 backdrop-blur-md border-b border-rule">
+      <div className="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-6">
         <button
           type="button"
           onClick={onGoHome}
-          className="text-lg font-bold tracking-tight text-slate-900 hover:text-teal-700 transition-colors whitespace-nowrap shrink-0 min-h-[40px] flex items-center"
+          className="group flex items-baseline gap-2 min-h-[44px] whitespace-nowrap shrink-0"
           aria-label="BelajarPas, kembali ke beranda"
         >
-          BelajarPas
+          <span className="font-display text-[1.375rem] font-semibold tracking-[-0.01em] text-ink leading-none">
+            Belajar<span className="italic text-pine">Pas</span>
+          </span>
         </button>
 
-        <p className="hidden sm:block text-sm text-slate-500 tabular-nums whitespace-nowrap truncate">
+        <p className="hidden sm:block kicker tabular-nums whitespace-nowrap truncate">
           {stepLabel}
         </p>
 
         <div className="shrink-0 flex items-center">
           {screen === 'welcome' ? (
-            <button
-              type="button"
-              onClick={onStartQuiz}
-              className="px-4 py-2 min-h-[40px] rounded-lg border border-slate-300 bg-white text-slate-800 text-sm font-semibold hover:bg-slate-50 hover:border-slate-400 active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
-            >
+            <button type="button" onClick={onStartQuiz} className="btn btn-quiet min-h-[40px] px-4 text-sm">
               Mulai Kuis
             </button>
           ) : (
-            <button
-              type="button"
-              onClick={onRestart}
-              className="inline-flex items-center gap-2 px-3.5 py-2 min-h-[40px] rounded-lg border border-slate-200 bg-white text-slate-700 text-sm font-medium hover:bg-slate-50 hover:text-slate-900 active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
-            >
-              <RotateCcw className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <button type="button" onClick={onRestart} className="btn btn-quiet min-h-[40px] px-4 text-sm">
+              <RotateCcw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>Ulangi</span>
             </button>
           )}
