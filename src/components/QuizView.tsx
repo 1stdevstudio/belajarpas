@@ -84,7 +84,7 @@ export function QuizView({
     <section className="animate-step-enter" key={question.id}>
       <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-8 sm:pt-12 pb-14 sm:pb-20">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-          <div className="lg:col-span-8">
+          <div className="lg:col-span-8 min-w-0">
             <div className="mb-10 sm:mb-12">
               <div className="flex items-baseline justify-between gap-4 mb-3">
                 <span className="kicker text-ink tabular-nums">
@@ -215,7 +215,7 @@ export function QuizView({
               </div>
             )}
 
-            <div className="mt-10 pt-6 border-t border-rule flex items-center justify-between gap-3">
+            <div className="mt-10 pt-6 border-t border-rule flex flex-wrap items-center justify-between gap-3">
               <button
                 type="button"
                 onClick={onBack}
@@ -224,15 +224,19 @@ export function QuizView({
                     ? 'Kembali ke halaman beranda'
                     : `Kembali ke pertanyaan ${currentIndex}`
                 }
-                className="btn btn-quiet"
+                className="btn btn-quiet px-4 text-sm sm:px-5 sm:text-[0.9375rem]"
               >
                 <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>Kembali</span>
               </button>
 
-              <button type="button" onClick={onNext} className="btn btn-primary px-6">
+              <button
+                type="button"
+                onClick={onNext}
+                className="btn btn-primary ml-auto px-5 text-sm sm:px-6 sm:text-[0.9375rem]"
+              >
                 <span>{isLastQuestion ? 'Lanjut ke Data Contoh' : 'Lanjut'}</span>
-                <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <ArrowRight className="hidden min-[380px]:block w-4 h-4 shrink-0" aria-hidden="true" />
               </button>
             </div>
           </div>
