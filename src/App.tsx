@@ -116,10 +116,10 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F9FB] print:bg-white text-slate-900">
+    <div className="min-h-screen flex flex-col bg-paper print:bg-white text-ink">
       <a
         href="#konten-utama"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-teal-700 focus:text-white focus:text-sm focus:font-semibold"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-full focus:bg-ink focus:text-sheet focus:text-sm focus:font-semibold"
       >
         Langsung ke konten utama
       </a>
@@ -175,9 +175,12 @@ export default function App() {
         )}
       </main>
 
-      <footer className="print:hidden border-t border-slate-200 bg-white py-5 mt-8">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-slate-500">
-          <p>BelajarPas · Alat eksplorasi gaya belajar untuk siswa SMA &amp; mahasiswa.</p>
+      <footer className="print:hidden border-t border-rule">
+        <div className="max-w-6xl mx-auto px-5 sm:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-muted">
+          <p>
+            <span className="font-display text-sm text-ink">BelajarPas</span> · Alat eksplorasi gaya
+            belajar untuk siswa SMA &amp; mahasiswa.
+          </p>
           <p>Berjalan sepenuhnya di browser · Tidak mengirim atau menyimpan data.</p>
         </div>
       </footer>

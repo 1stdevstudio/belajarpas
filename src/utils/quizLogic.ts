@@ -227,3 +227,34 @@ export function buildResultShareText(name: string, result: QuizResultSummary): s
   ];
   return lines.join('\n');
 }
+
+/**
+ * Persentase tampilan (1 desimal, koma desimal id-ID) yang selalu berjumlah tepat 100.
+ * Memakai metode sisa terbesar pada satuan 0,1% agar pembulatan tidak menghasilkan 99,9% atau 101%.
+ * Hanya untuk tampilan; skor, pemenang, dan seri tetap dihitung dari `count`.
+ */
+export function formatSharePercentages(counts: number[]): string[] {
+  const total = counts.reduce((sum, c) => sum + c, 0);
+  if (total <= 0) return counts.map(() => '0%');
+
+  const exactTenths = counts.map((c) => (c / total) * 1000);
+  const tenths = exactTenths.map((v) => Math.floor(v + 1e-9));
+  let remaining = 1000 - tenths.reduce((sum, t) => sum + t, 0);
+
+  const order = exactTenths
+    .map((v, i) => ({ i, rem: v - tenths[i] }))
+    .sort((a, b) => b.rem - a.rem || a.i - b.i);
+  for (const { i } of order) {
+    if (remaining <= 0) break;
+    if (counts[i] > 0) {
+      tenths[i] += 1;
+      remaining -= 1;
+    }
+  }
+
+  return tenths.map((t) => {
+    const whole = Math.floor(t / 10);
+    const decimal = t % 10;
+    return decimal === 0 ? `${whole}%` : `${whole},${decimal}%`;
+  });
+}
