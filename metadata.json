@@ -1,0 +1,6 @@
+{
+  "name": "BelajarPas",
+  "description": "Kuis eksplorasi gaya belajar Visual, Auditori, dan Kinestetik berbahasa Indonesia untuk siswa SMA dan mahasiswa.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
