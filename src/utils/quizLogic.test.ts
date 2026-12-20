@@ -7,6 +7,7 @@ import {
   buildStudyPlan,
   calculateQuizResult,
   countAnswered,
+  formatSharePercentages,
   getFurthestReachableIndex,
   getProgressPercent,
   validateDummyProfile,
@@ -169,4 +170,38 @@ test('buildResultShareText summarises scores and tips without the dummy email', 
   assert.ok(text.includes('1. '));
   assert.ok(text.includes('2. '));
   assert.ok(!text.includes('@'));
+});
+
+test('seri 3 Visual, 3 Auditori, 2 Kinestetik: label seri benar dan persentase tampilan 37,5% + 37,5% + 25% = 100%', () => {
+  const answers: AnswerMap = {};
+  const plan: LearningStyle[] = ['visual', 'visual', 'visual', 'auditori', 'auditori', 'auditori', 'kinestetik', 'kinestetik'];
+  QUIZ_QUESTIONS.forEach((q, idx) => {
+    answers[q.id] = plan[idx];
+  });
+
+  const result = calculateQuizResult(answers, QUIZ_QUESTIONS);
+  assert.deepEqual(result.breakdown.map((b) => b.count), [3, 3, 2]);
+  assert.equal(result.isTie, true);
+  assert.deepEqual(result.topStyles, ['visual', 'auditori']);
+
+  const labels = formatSharePercentages(result.breakdown.map((b) => b.count));
+  assert.deepEqual(labels, ['37,5%', '37,5%', '25%']);
+  const sum = labels.reduce((acc, l) => acc + Number(l.replace('%', '').replace(',', '.')), 0);
+  assert.equal(sum, 100);
+});
+
+test('formatSharePercentages selalu berjumlah 100 dan menangani kasus tepi', () => {
+  assert.deepEqual(formatSharePercentages([8, 0, 0]), ['100%', '0%', '0%']);
+  assert.deepEqual(formatSharePercentages([4, 4, 0]), ['50%', '50%', '0%']);
+  assert.deepEqual(formatSharePercentages([0, 0, 0]), ['0%', '0%', '0%']);
+  assert.deepEqual(formatSharePercentages([1, 1, 1]), ['33,4%', '33,3%', '33,3%']);
+
+  for (let v = 0; v <= 8; v++) {
+    for (let a = 0; a <= 8 - v; a++) {
+      const k = 8 - v - a;
+      const labels = formatSharePercentages([v, a, k]);
+      const tenths = labels.reduce((acc, l) => acc + Math.round(Number(l.replace('%', '').replace(',', '.')) * 10), 0);
+      assert.equal(tenths, 1000, `${v}/${a}/${k} -> ${labels.join(' + ')}`);
+    }
+  }
 });

@@ -16,6 +16,7 @@ import {
   QuizResultSummary,
   buildResultShareText,
   buildStudyPlan,
+  formatSharePercentages,
 } from '../utils/quizLogic';
 
 interface ResultViewProps {
@@ -93,6 +94,7 @@ function StyleDonut({ result }: { result: QuizResultSummary }) {
   const radius = 52;
   const circumference = 2 * Math.PI * radius;
   const gap = result.breakdown.filter((b) => b.count > 0).length > 1 ? 3 : 0;
+  const shareLabels = formatSharePercentages(result.breakdown.map((b) => b.count));
   let offset = 0;
 
   const centerLabel = result.isTie
@@ -144,14 +146,14 @@ function StyleDonut({ result }: { result: QuizResultSummary }) {
         {result.breakdown.map((b) => `${b.name} ${b.count} dari ${result.totalAnswered}`).join(', ')}.
       </figcaption>
       <ul className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-ink-soft" aria-hidden="true">
-        {result.breakdown.map((item) => (
+        {result.breakdown.map((item, idx) => (
           <li key={item.style} className="flex items-center gap-1.5">
             <span
               className="w-2 h-2 rounded-full"
               style={{ backgroundColor: STYLE_VISUALS[item.style].stroke }}
             />
             <span>
-              {item.name} <span className="tabular-nums">{item.percentage}%</span>
+              {item.name} <span className="tabular-nums">{shareLabels[idx]}</span>
             </span>
           </li>
         ))}
@@ -276,7 +278,9 @@ export function ResultView({
                     >
                       <div
                         className={`h-full transition-[width] duration-500 ${visual.barClass}`}
-                        style={{ width: `${item.percentage}%` }}
+                        style={{
+                          width: `${result.totalAnswered > 0 ? (item.count / result.totalAnswered) * 100 : 0}%`,
+                        }}
                       />
                     </div>
                   </div>
