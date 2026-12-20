@@ -5,6 +5,7 @@ import {
   STYLE_PROFILES,
   TIE_PAIR_TIPS,
 } from '../data/questions';
+import { STUDY_ACTIVITIES, STUDY_DAY_LABELS } from '../data/studyPlan';
 
 export type AnswerMap = Partial<Record<number, LearningStyle>>;
 
@@ -167,4 +168,62 @@ export function calculateQuizResult(
     tieExplanation,
     tips,
   };
+}
+
+/**
+ * Indeks soal terjauh yang boleh dibuka: semua soal sebelum indeks ini sudah dijawab.
+ * Dipakai untuk navigasi lompat soal agar pengguna tidak melewati soal yang belum dijawab.
+ */
+export function getFurthestReachableIndex(answers: AnswerMap, questions: QuizQuestion[]): number {
+  for (let i = 0; i < questions.length; i += 1) {
+    if (!answers[questions[i].id]) return i;
+  }
+  return Math.max(0, questions.length - 1);
+}
+
+export function countAnswered(answers: AnswerMap, questions: QuizQuestion[]): number {
+  return questions.filter((q) => Boolean(answers[q.id])).length;
+}
+
+export interface StudyPlanDay {
+  day: string;
+  style: LearningStyle;
+  focus: string;
+  activity: string;
+  minutes: number;
+}
+
+/**
+ * Menyusun rencana belajar 5 hari. Gaya tunggal memakai 5 aktivitasnya sendiri;
+ * hasil seri mengambil aktivitas bergiliran dari gaya-gaya yang seri.
+ */
+export function buildStudyPlan(topStyles: LearningStyle[]): StudyPlanDay[] {
+  const styles = topStyles.length > 0 ? topStyles : LEARNING_STYLE_ORDER;
+  const cursor: Record<LearningStyle, number> = { visual: 0, auditori: 0, kinestetik: 0 };
+
+  return STUDY_DAY_LABELS.map((day, dayIndex) => {
+    const style = styles[dayIndex % styles.length];
+    const pool = STUDY_ACTIVITIES[style];
+    const item = pool[cursor[style] % pool.length];
+    cursor[style] += 1;
+    return { day, style, ...item };
+  });
+}
+
+/**
+ * Ringkasan teks polos untuk disalin ke clipboard. Sengaja tidak memuat email dummy.
+ */
+export function buildResultShareText(name: string, result: QuizResultSummary): string {
+  const lines = [
+    `Hasil BelajarPas${name ? ` untuk ${name}` : ''}`,
+    result.headline,
+    '',
+    ...result.breakdown.map((item) => `- ${item.name}: ${item.count} dari ${result.totalAnswered}`),
+    '',
+    'Tips untuk dicoba:',
+    ...result.tips.map((tip, idx) => `${idx + 1}. ${tip}`),
+    '',
+    'Catatan: bahan eksplorasi, bukan diagnosis.',
+  ];
+  return lines.join('\n');
 }
